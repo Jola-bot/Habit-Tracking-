@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Focus — Productivity Dashboard</title>
+<meta name="theme-color" content="#6366F1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Focus">
+<link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIkZvY3VzIOKAlCBQcm9kdWN0aXZpdHkgRGFzaGJvYXJkIiwKICAic2hvcnRfbmFtZSI6ICJGb2N1cyIsCiAgImRlc2NyaXB0aW9uIjogIlRhc2tzLCByb3V0aW5lLCBoYWJpdHMgYW5kIFBvbW9kb3JvIHRpbWVyIOKAlCBmdWxseSBvZmZsaW5lIiwKICAic3RhcnRfdXJsIjogIi4vaW5kZXguaHRtbCIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI0Y4RjdGRiIsCiAgInRoZW1lX2NvbG9yIjogIiM2MzY2RjEiLAogICJvcmllbnRhdGlvbiI6ICJwb3J0cmFpdCIsCiAgImljb25zIjogWwogICAgewogICAgICAic3JjIjogImRhdGE6aW1hZ2Uvc3ZnK3htbCwlM0NzdmcgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJyB2aWV3Qm94PScwIDAgMTAwIDEwMCclM0UlM0NyZWN0IHdpZHRoPScxMDAnIGhlaWdodD0nMTAwJyByeD0nMjInIGZpbGw9JyUyMzYzNjZGMScvJTNFJTNDY2lyY2xlIGN4PSc1MCcgY3k9JzUwJyByPScyOCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPSc3Jy8lM0UlM0NjaXJjbGUgY3g9JzUwJyBjeT0nNTAnIHI9JzYnIGZpbGw9J3doaXRlJy8lM0UlM0Mvc3ZnJTNFIiwKICAgICAgInNpemVzIjogIjE5MngxOTIgNTEyeDUxMiIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLAogICAgICAicHVycG9zZSI6ICJhbnkiCiAgICB9CiAgXQp9Cg==">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%236366F1'/%3E%3Ccircle cx='50' cy='50' r='28' fill='none' stroke='white' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='6' fill='white'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%236366F1'/%3E%3Ccircle cx='50' cy='50' r='28' fill='none' stroke='white' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='6' fill='white'/%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; background:#F8F7FF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, system-ui, sans-serif; color:#111827; padding-bottom:48px; }
+  button, input, select { font-family: inherit; }
+  button { -webkit-appearance:none; appearance:none; }
+  ::-webkit-scrollbar { display:none; }
+  .wrap { max-width:600px; margin:0 auto; padding:0 14px; }
+  .header { padding:26px 0 16px; }
+  .greeting { font-size:22px; font-weight:800; color:#1E1B4B; }
+  .datestr { font-size:12px; color:#9CA3AF; margin-top:3px; }
+  .card { background:#fff; border-radius:14px; box-shadow:0 1px 4px rgba(0,0,0,0.07), 0 0 0 1.5px #E5E7EB; overflow:hidden; }
+  .tabs { border-bottom:1.5px solid #F3F4F6; padding:0 6px; display:flex; overflow-x:auto; }
+  .tab { padding:10px 13px; border:none; background:none; color:#6B7280; font-weight:500; font-size:13px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; }
+  .tab.active { color:#6366F1; font-weight:700; border-bottom:2px solid #6366F1; }
+  .panel { padding:16px 14px; display:none; }
+  .panel.active { display:block; }
+  .btn-primary { padding:9px 14px; border-radius:8px; border:none; background:#6366F1; color:#fff; font-weight:700; font-size:13px; cursor:pointer; }
+  .pill { padding:4px 10px; border-radius:20px; border:none; font-size:11px; font-weight:600; cursor:pointer; background:#F3F4F6; color:#6B7280; }
+  .pill.active { background:#6366F1; color:#fff; }
+  .row-input { padding:9px 12px; border-radius:8px; border:1.5px solid #E5E7EB; font-size:13px; outline:none; }
+  .install-banner { display:none; background:#1E1B4B; color:#fff; padding:10px 14px; font-size:12px; align-items:center; justify-content:space-between; gap:10px; }
+  .install-banner.show { display:flex; }
+  .install-banner button { background:#6366F1; color:#fff; border:none; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .offline-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#22C55E; margin-right:5px; }
+  .offline-dot.off { background:#EF4444; }
+</style>
+</head>
+<body>
+
+<div id="installBanner" class="install-banner">
+  <span>📲 Install Focus as an app for full offline access</span>
+  <button id="installBtn">Install</button>
+</div>
+
+<div class="wrap">
+  <div class="header">
+    <div class="greeting" id="greeting"></div>
+    <div class="datestr" id="dateStr"></div>
+    <div style="font-size:10px;color:#9CA3AF;margin-top:6px;"><span id="statusDot" class="offline-dot"></span><span id="statusText">Online</span> · data saved offline on this device</div>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" data-tab="tasks">Tasks</button>
+      <button class="tab" data-tab="routine">Routine</button>
+      <button class="tab" data-tab="habits">Habits</button>
+      <button class="tab" data-tab="pomo">🍅 Pomodoro</button>
+    </div>
+
+    <div class="panel active" id="panel-tasks">
+      <div id="mitsBox"></div>
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <input id="taskInput" class="row-input" style="flex:1;" placeholder="Add a task…">
+        <select id="taskPriority" class="row-input" style="padding:9px 8px;font-size:12px;">
+          <option value="high">🔴 High</option>
+          <option value="medium" selected>🟡 Med</option>
+          <option value="low">🟢 Low</option>
+        </select>
+        <button class="btn-primary" id="addTaskBtn">Add</button>
+      </div>
+      <div style="display:flex;gap:5px;margin-bottom:12px;" id="taskFilters">
+        <button class="pill active" data-filter="all">All</button>
+        <button class="pill" data-filter="high">High</button>
+        <button class="pill" data-filter="medium">Medium</button>
+        <button class="pill" data-filter="low">Low</button>
+      </div>
+      <div id="taskList" style="display:flex;flex-direction:column;gap:7px;"></div>
+    </div>
+
+    <div class="panel" id="panel-routine">
+      <div id="routineDate" style="font-size:12px;color:#6366F1;font-weight:700;margin-bottom:14px;"></div>
+      <div id="routineList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px;"></div>
+      <div style="display:flex;gap:6px;">
+        <input type="time" id="routineTime" class="row-input" value="08:00" style="padding:9px 8px;font-size:12px;">
+        <input id="routineLabel" class="row-input" style="flex:1;" placeholder="Add a time block…">
+        <button class="btn-primary" id="addRoutineBtn">Add</button>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-habits">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span id="habitsDate" style="font-size:12px;color:#6B7280;"></span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span id="todayDoneCount" style="font-size:13px;font-weight:800;color:#6366F1;"></span>
+          <button class="pill" id="toggleHabitHeatmap" style="border:1.5px solid #E5E7EB;">🗓 Heatmap</button>
+        </div>
+      </div>
+      <div id="habitHeatmapBox" style="display:none;background:#F8F7FF;border-radius:10px;padding:14px;margin-bottom:14px;overflow-x:auto;">
+        <div style="font-size:11px;font-weight:700;color:#6B7280;letter-spacing:0.07em;margin-bottom:10px;">LAST 13 WEEKS — HABIT COMPLETION</div>
+        <div id="habitHeatmap"></div>
+      </div>
+      <div style="overflow-x:auto;margin-bottom:16px;">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;" id="habitTable"></table>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <input id="habitInput" class="row-input" style="flex:1;" placeholder="Add a habit…">
+        <button class="btn-primary" id="addHabitBtn">Add</button>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-pomo">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div style="display:flex;gap:5px;" id="pomoModes">
+          <button class="pill active" data-mode="work" style="background:#6366F1;color:#fff;">Focus</button>
+          <button class="pill" data-mode="short">Short</button>
+          <button class="pill" data-mode="long">Long</button>
+        </div>
+        <button class="pill" id="toggleSettings" style="border:1.5px solid #E5E7EB;">⚙ Customize</button>
+      </div>
+
+      <div id="settingsBox" style="display:none;background:#F8F7FF;border-radius:10px;padding:14px;margin-bottom:16px;border:1.5px solid #E5E7EB;">
+        <div style="font-size:11px;font-weight:700;color:#6B7280;letter-spacing:0.07em;margin-bottom:10px;">TIMER DURATIONS (minutes)</div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <div style="flex:1;">
+            <div style="font-size:10px;font-weight:700;color:#6366F1;margin-bottom:4px;">Focus</div>
+            <input type="number" min="1" max="120" id="durWork" class="row-input" style="width:100%;text-align:center;font-size:16px;font-weight:700;color:#6366F1;border-color:#6366F155;">
+          </div>
+          <div style="flex:1;">
+            <div style="font-size:10px;font-weight:700;color:#10B981;margin-bottom:4px;">Short Break</div>
+            <input type="number" min="1" max="60" id="durShort" class="row-input" style="width:100%;text-align:center;font-size:16px;font-weight:700;color:#10B981;border-color:#10B98155;">
+          </div>
+          <div style="flex:1;">
+            <div style="font-size:10px;font-weight:700;color:#F59E0B;margin-bottom:4px;">Long Break</div>
+            <input type="number" min="1" max="60" id="durLong" class="row-input" style="width:100%;text-align:center;font-size:16px;font-weight:700;color:#F59E0B;border-color:#F59E0B55;">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="cancelSettings" style="flex:1;padding:8px;border-radius:8px;border:1.5px solid #E5E7EB;background:#fff;color:#6B7280;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
+          <button id="saveSettings" style="flex:2;padding:8px;border-radius:8px;border:none;background:#6366F1;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Save & Apply</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <div style="font-size:11px;font-weight:700;color:#6B7280;letter-spacing:0.06em;margin-bottom:6px;">LINK TO TASK</div>
+        <select id="linkedTaskSelect" class="row-input" style="width:100%;">
+          <option value="">— No task linked —</option>
+        </select>
+        <div id="linkedTaskBanner" style="display:none;margin-top:8px;padding:8px 12px;border-radius:8px;background:#EEF2FF;border:1.5px solid #C7D2FE;align-items:center;gap:8px;">
+          <span style="font-size:12px;">🎯</span>
+          <span id="linkedTaskText" style="font-size:12px;color:#1E1B4B;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+          <button id="clearLinkedTask" style="background:none;border:none;color:#C7D2FE;cursor:pointer;font-size:14px;">×</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:center;margin-bottom:18px;">
+        <div style="position:relative;width:180px;height:180px;">
+          <svg width="180" height="180" style="transform:rotate(-90deg);">
+            <circle cx="90" cy="90" r="70" fill="none" stroke="#F3F4F6" stroke-width="8"/>
+            <circle id="progressCircle" cx="90" cy="90" r="70" fill="none" stroke="#6366F1" stroke-width="8" stroke-linecap="round" style="transition:stroke-dashoffset 0.5s ease;"/>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+            <div id="timerDisplay" style="font-size:38px;font-weight:800;color:#1E1B4B;letter-spacing:-1px;">25:00</div>
+            <div id="modeLabel" style="font-size:11px;color:#6366F1;font-weight:700;margin-top:2px;">Focus · 25m</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:center;margin-bottom:22px;">
+        <button id="resetBtn" style="padding:10px 20px;border-radius:10px;border:1.5px solid #E5E7EB;background:#fff;color:#6B7280;font-weight:600;font-size:14px;cursor:pointer;">Reset</button>
+        <button id="startBtn" style="padding:10px 32px;border-radius:10px;border:none;background:#6366F1;color:#fff;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 4px 14px #6366F155;">Start</button>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:18px;">
+        <div style="flex:1;background:#F8F7FF;border-radius:10px;padding:10px 8px;text-align:center;">
+          <div id="sessionsToday" style="font-size:20px;font-weight:800;color:#1E1B4B;">0</div>
+          <div style="font-size:10px;color:#9CA3AF;margin-top:2px;">Sessions today</div>
+        </div>
+        <div style="flex:1;background:#F8F7FF;border-radius:10px;padding:10px 8px;text-align:center;">
+          <div id="focusToday" style="font-size:20px;font-weight:800;color:#1E1B4B;">0m</div>
+          <div style="font-size:10px;color:#9CA3AF;margin-top:2px;">Focus today</div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div style="font-size:11px;font-weight:700;color:#6B7280;letter-spacing:0.06em;">FOCUS STATS</div>
+        <div style="display:flex;gap:5px;" id="statsPeriodTabs">
+          <button class="pill active" data-period="week">Week</button>
+          <button class="pill" data-period="month">Month</button>
+          <button class="pill" data-period="year">Year</button>
+        </div>
+      </div>
+      <div id="statsBox"></div>
+      <div style="text-align:right;margin-top:8px;">
+        <button id="clearStatsBtn" style="background:none;border:none;color:#D1D5DB;font-size:11px;cursor:pointer;text-decoration:underline;padding:4px 0;">Clear saved focus time</button>
+      </div>
+      <div id="clearStatsConfirm" style="display:none;margin-top:8px;background:#FEF2F2;border:1.5px solid #FECACA;border-radius:8px;padding:10px 12px;">
+        <div style="font-size:12px;color:#991B1B;margin-bottom:8px;">This deletes all saved Pomodoro session history and focus time. This can't be undone.</div>
+        <div style="display:flex;gap:8px;">
+          <button id="cancelClearStats" style="flex:1;padding:6px;border-radius:6px;border:1.5px solid #FECACA;background:#fff;color:#991B1B;font-size:12px;font-weight:600;cursor:pointer;">Cancel</button>
+          <button id="confirmClearStats" style="flex:1;padding:6px;border-radius:6px;border:none;background:#DC2626;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">Delete all</button>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div style="font-size:11px;font-weight:700;color:#6B7280;letter-spacing:0.06em;">FOCUS HEATMAP</div>
+          <button class="pill" id="togglePomoHeatmap" style="border:1.5px solid #E5E7EB;">Show</button>
+        </div>
+        <div id="pomoHeatmapBox" style="display:none;background:#F8F7FF;border-radius:10px;padding:14px;overflow-x:auto;">
+          <div style="font-size:10px;color:#9CA3AF;margin-bottom:8px;">Last 13 weeks of focus activity</div>
+          <div id="pomoHeatmap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════ STORAGE ═══════════════════
+function ls(key, def) {
+  try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : def; } catch { return def; }
+}
+function setLs(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
+
+const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const PRIORITY_COLORS = { high:{bg:"#FEE2E2",text:"#B91C1C"}, medium:{bg:"#FEF9C3",text:"#92400E"}, low:{bg:"#DCFCE7",text:"#166534"} };
+const POMO_COLORS = { work:"#6366F1", short:"#10B981", long:"#F59E0B" };
+
+function todayStr() { return new Date().toISOString().split("T")[0]; }
+function formatDate(ds) { const d = new Date(ds+"T12:00:00"); return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; }
+function calcStreak(log) { let s=0, d=new Date(); while(log.includes(d.toISOString().split("T")[0])){s++;d.setDate(d.getDate()-1);} return s; }
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function formatTrackedTime(mins) {
+  if (mins < 60) return `${mins}m`;
+  const h = Math.floor(mins/60), m = mins%60;
+  return m ? `${h}h ${m}m` : `${h}h`;
+}
+
+// ═══════════════════ STATE ═══════════════════
+let tasks = ls("prod_tasks", [
+  { id:"t1", text:"Complete morning STWG session", priority:"high", done:false, date:todayStr() },
+  { id:"t2", text:"Study — 2 Pomodoro sessions", priority:"high", done:false, date:todayStr() },
+  { id:"t3", text:"Read 20 pages", priority:"medium", done:false, date:todayStr() },
+]);
+let routine = ls("prod_routine", [
+  { id:"r1", time:"06:00", label:"STWG — start strong" },
+  { id:"r2", time:"07:00", label:"Journalling" },
+  { id:"r3", time:"07:30", label:"Skipping / exercise" },
+  { id:"r4", time:"08:00", label:"Morning review — set 3 MITs" },
+  { id:"r5", time:"09:00", label:"Deep study block #1 (Pomodoro)" },
+  { id:"r6", time:"12:00", label:"Lunch & real break" },
+  { id:"r7", time:"13:30", label:"Deep study block #2 (Pomodoro)" },
+  { id:"r8", time:"16:00", label:"Reading" },
+  { id:"r9", time:"17:30", label:"Shutdown & tomorrow's plan" },
+]);
+let habits = ls("prod_habits", [
+  { id:"h1", label:"STWG", log:[] },
+  { id:"h2", label:"Journalling", log:[] },
+  { id:"h3", label:"Skipping", log:[] },
+  { id:"h4", label:"Reading a book", log:[] },
+  { id:"h5", label:"Study", log:[] },
+  { id:"h6", label:"3 MITs", log:[] },
+]);
+let durations = ls("prod_pomo_durations", { work:25, short:5, long:15 });
+let pomoStats = ls("prod_pomo_stats", {});
+let taskFilter = "all";
+let pomoMode = "work";
+let timeLeft = durations.work * 60;
+let running = false;
+let timerInterval = null;
+let linkedTaskId = "";
+let statsPeriod = "week";
+
+// ═══════════════════ HEADER ═══════════════════
+function renderHeader() {
+  const h = new Date().getHours();
+  document.getElementById("greeting").textContent = (h<12?"Good morning":h<17?"Good afternoon":"Good evening")+".";
+  document.getElementById("dateStr").textContent = new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  updateOnlineStatus();
+}
+function updateOnlineStatus() {
+  const dot = document.getElementById("statusDot");
+  const txt = document.getElementById("statusText");
+  if (navigator.onLine) { dot.classList.remove("off"); txt.textContent = "Online"; }
+  else { dot.classList.add("off"); txt.textContent = "Offline — still fully working"; }
+}
+window.addEventListener("online", updateOnlineStatus);
+window.addEventListener("offline", updateOnlineStatus);
+
+// ═══════════════════ TABS ═══════════════════
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+    tab.classList.add("active");
+    document.getElementById("panel-"+tab.dataset.tab).classList.add("active");
+  });
+});
+
+// ═══════════════════ TASKS ═══════════════════
+function renderTasks() {
+  const today = todayStr();
+  const mits = tasks.filter(t=>t.priority==="high"&&!t.done).slice(0,3);
+  const mitsBox = document.getElementById("mitsBox");
+  if (mits.length) {
+    mitsBox.innerHTML = `<div style="background:#EEF2FF;border-radius:10px;padding:12px 14px;margin-bottom:16px;">
+      <div style="font-size:10px;font-weight:800;color:#6366F1;letter-spacing:0.1em;margin-bottom:8px;">TODAY'S TOP 3</div>
+      ${mits.map((t,i)=>`<div style="display:flex;gap:8px;align-items:center;margin-bottom:${i<mits.length-1?4:0}px;">
+        <span style="color:#6366F1;font-weight:800;font-size:12px;">${i+1}.</span>
+        <span style="font-size:13px;color:#1E1B4B;">${esc(t.text)}</span>
+      </div>`).join("")}
+    </div>`;
+  } else mitsBox.innerHTML = "";
+
+  const sorted = tasks.filter(t=>taskFilter==="all"||t.priority===taskFilter)
+    .sort((a,b)=>({high:0,medium:1,low:2}[a.priority]-{high:0,medium:1,low:2}[b.priority]));
+
+  const list = document.getElementById("taskList");
+  if (!sorted.length) {
+    list.innerHTML = `<div style="text-align:center;color:#9CA3AF;padding:28px 0;font-size:13px;">No tasks — add one above.</div>`;
+  } else {
+    list.innerHTML = sorted.map(task => {
+      const c = PRIORITY_COLORS[task.priority];
+      const log = task.trackedLog || {};
+      const days = Object.keys(log).sort().reverse();
+      const totalMin = days.reduce((s,d)=>s+log[d],0);
+      return `<div style="border-radius:9px;background:${task.done?"#F9FAFB":"#fff"};border:1.5px solid #E5E7EB;overflow:hidden;">
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;">
+          <button data-toggle="${task.id}" style="width:20px;height:20px;border-radius:50%;border:2px solid ${task.done?"#6366F1":"#D1D5DB"};background:${task.done?"#6366F1":"transparent"};cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0;">${task.done?'<span style="color:#fff;font-size:10px;font-weight:900;">✓</span>':''}</button>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:13px;color:${task.done?"#9CA3AF":"#111827"};text-decoration:${task.done?"line-through":"none"};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(task.text)}</div>
+            <div style="font-size:10px;color:#9CA3AF;margin-top:1px;display:flex;align-items:center;gap:5px;">
+              <span>${task.date===today?"Today":formatDate(task.date)}</span>
+              ${totalMin ? `<button data-time-toggle="${task.id}" style="background:none;border:none;color:#6366F1;font-size:10px;font-weight:700;cursor:pointer;padding:0;">· 🍅 ${formatTrackedTime(totalMin)} ▾</button>` : ""}
+            </div>
+          </div>
+          <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;background:${c.bg};color:${c.text};flex-shrink:0;">${task.priority}</span>
+          <button data-remove="${task.id}" style="background:none;border:none;color:#D1D5DB;cursor:pointer;font-size:16px;padding:2px;line-height:1;">×</button>
+        </div>
+        ${totalMin ? `<div data-time-breakdown="${task.id}" style="display:none;padding:0 12px 10px 42px;">
+          ${days.map(d => `<div style="display:flex;justify-content:space-between;font-size:11px;color:#9CA3AF;padding:2px 0;">
+            <span>${d===today?"Today":formatDate(d)}</span><span style="color:#6366F1;font-weight:600;">${formatTrackedTime(log[d])}</span>
+          </div>`).join("")}
+        </div>` : ""}
+      </div>`;
+    }).join("");
+  }
+
+  list.querySelectorAll("[data-time-toggle]").forEach(b=>b.addEventListener("click",()=>{
+    const box = list.querySelector(`[data-time-breakdown="${b.dataset.timeToggle}"]`);
+    if (box) box.style.display = box.style.display==="block" ? "none" : "block";
+  }));
+
+  list.querySelectorAll("[data-toggle]").forEach(b=>b.addEventListener("click",()=>{
+    const id=b.dataset.toggle; tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t); setLs("prod_tasks",tasks); renderTasks(); renderPomoTaskSelect();
+  }));
+  list.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{
+    const id=b.dataset.remove; tasks=tasks.filter(t=>t.id!==id); setLs("prod_tasks",tasks); renderTasks(); renderPomoTaskSelect();
+  }));
+}
+
+document.getElementById("addTaskBtn").addEventListener("click", addTask);
+document.getElementById("taskInput").addEventListener("keydown", e=>{ if(e.key==="Enter") addTask(); });
+function addTask() {
+  const input = document.getElementById("taskInput");
+  const val = input.value.trim();
+  if (!val) return;
+  const priority = document.getElementById("taskPriority").value;
+  tasks.push({ id:"t"+Date.now(), text:val, priority, done:false, date:todayStr() });
+  setLs("prod_tasks", tasks);
+  input.value = "";
+  renderTasks(); renderPomoTaskSelect();
+}
+document.getElementById("taskFilters").querySelectorAll(".pill").forEach(p=>{
+  p.addEventListener("click", ()=>{
+    document.querySelectorAll("#taskFilters .pill").forEach(x=>x.classList.remove("active"));
+    p.classList.add("active");
+    taskFilter = p.dataset.filter;
+    renderTasks();
+  });
+});
+
+// ═══════════════════ ROUTINE ═══════════════════
+function renderRoutine() {
+  document.getElementById("routineDate").textContent = new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+  const todayISO = todayStr();
+  const list = document.getElementById("routineList");
+  const doneCount = routine.filter(b => (b.log||[]).includes(todayISO)).length;
+  const counterHtml = routine.length ? `<div style="font-size:11px;color:#9CA3AF;margin-bottom:10px;">${doneCount}/${routine.length} done today</div>` : "";
+  list.innerHTML = counterHtml + routine.map(b=>{
+    const done = (b.log||[]).includes(todayISO);
+    return `<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;background:${done?"#F9FAFB":"#fff"};border:1.5px solid ${done?"#F3F4F6":"#E5E7EB"};">
+      <button data-toggle-routine="${b.id}" style="width:20px;height:20px;border-radius:50%;border:2px solid ${done?"#6366F1":"#D1D5DB"};background:${done?"#6366F1":"transparent"};cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0;">${done?'<span style="color:#fff;font-size:10px;font-weight:900;">✓</span>':''}</button>
+      <span style="font-size:12px;font-weight:700;color:#6366F1;min-width:40px;">${b.time}</span>
+      <div style="width:2px;height:18px;background:${done?"#E5E7EB":"#C7D2FE"};border-radius:2px;flex-shrink:0;"></div>
+      <span style="flex:1;font-size:13px;color:${done?"#9CA3AF":"#111827"};text-decoration:${done?"line-through":"none"};">${esc(b.label)}</span>
+      <button data-rm-routine="${b.id}" style="background:none;border:none;color:#D1D5DB;cursor:pointer;font-size:15px;">×</button>
+    </div>`;
+  }).join("");
+  list.querySelectorAll("[data-toggle-routine]").forEach(b=>b.addEventListener("click",()=>{
+    const id = b.dataset.toggleRoutine;
+    routine = routine.map(r=>{
+      if (r.id!==id) return r;
+      const log = r.log || [];
+      const newLog = log.includes(todayISO) ? log.filter(d=>d!==todayISO) : [...log, todayISO];
+      return {...r, log:newLog};
+    });
+    setLs("prod_routine", routine);
+    renderRoutine();
+  }));
+  list.querySelectorAll("[data-rm-routine]").forEach(b=>b.addEventListener("click",()=>{
+    routine = routine.filter(r=>r.id!==b.dataset.rmRoutine); setLs("prod_routine",routine); renderRoutine();
+  }));
+}
+document.getElementById("addRoutineBtn").addEventListener("click", ()=>{
+  const time = document.getElementById("routineTime").value;
+  const labelInput = document.getElementById("routineLabel");
+  const label = labelInput.value.trim();
+  if (!label) return;
+  routine.push({ id:"r"+Date.now(), time, label });
+  routine.sort((a,b)=>a.time.localeCompare(b.time));
+  setLs("prod_routine", routine);
+  labelInput.value = "";
+  renderRoutine();
+});
+document.getElementById("routineLabel").addEventListener("keydown", e=>{ if(e.key==="Enter") document.getElementById("addRoutineBtn").click(); });
+
+// ═══════════════════ HABITS ═══════════════════
+let showHabitHeatmap = false;
+function buildHeatmapGrid(getCount, max, tooltipFn) {
+  const days = [];
+  for (let i=90;i>=0;i--) { const d=new Date(); d.setDate(d.getDate()-i); days.push(d.toISOString().split("T")[0]); }
+  const weeks = []; let week = [];
+  const firstDay = new Date(days[0]+"T12:00:00").getDay();
+  for (let i=0;i<firstDay;i++) week.push(null);
+  days.forEach(d=>{ week.push(d); if(week.length===7){weeks.push(week);week=[];} });
+  if (week.length){ while(week.length<7) week.push(null); weeks.push(week); }
+
+  let html = `<div style="display:flex;gap:3px;margin-bottom:4px;">`;
+  ["S","M","T","W","T","F","S"].forEach(d=> html += `<div style="width:12px;font-size:8px;color:#9CA3AF;text-align:center;">${d}</div>`);
+  html += `</div><div style="display:flex;gap:3px;">`;
+  weeks.forEach(wk=>{
+    html += `<div style="display:flex;flex-direction:column;gap:3px;">`;
+    wk.forEach(d=>{
+      if (!d) { html += `<div style="width:12px;height:12px;"></div>`; return; }
+      const count = getCount(d);
+      const intensity = max===0?0:count/max;
+      const bg = intensity===0?"#F3F4F6":intensity<0.25?"#C7D2FE":intensity<0.5?"#A5B4FC":intensity<0.75?"#818CF8":"#6366F1";
+      html += `<div title="${tooltipFn(d,count)}" style="width:12px;height:12px;border-radius:2px;background:${bg};flex-shrink:0;"></div>`;
+    });
+    html += `</div>`;
+  });
+  html += `</div><div style="display:flex;align-items:center;gap:4px;margin-top:8px;">
+    <span style="font-size:9px;color:#9CA3AF;">Less</span>
+    ${["#F3F4F6","#C7D2FE","#A5B4FC","#818CF8","#6366F1"].map(c=>`<div style="width:10px;height:10px;border-radius:2px;background:${c};"></div>`).join("")}
+    <span style="font-size:9px;color:#9CA3AF;">More</span></div>`;
+  return html;
+}
+
+function renderHabits() {
+  const todayISO = todayStr();
+  document.getElementById("habitsDate").textContent = formatDate(todayISO);
+  const todayDone = habits.filter(h=>h.log.includes(todayISO)).length;
+  document.getElementById("todayDoneCount").textContent = `${todayDone}/${habits.length} today`;
+
+  const heatBox = document.getElementById("habitHeatmapBox");
+  heatBox.style.display = showHabitHeatmap ? "block" : "none";
+  if (showHabitHeatmap) {
+    document.getElementById("habitHeatmap").innerHTML = buildHeatmapGrid(
+      d => habits.filter(h=>h.log.includes(d)).length,
+      habits.length || 1,
+      (d,c) => `${formatDate(d)}: ${c} habits`
+    );
+  }
+
+  const weekDays = Array.from({length:7},(_,i)=>{ const d=new Date(); d.setDate(d.getDate()-6+i); return d.toISOString().split("T")[0]; });
+  const table = document.getElementById("habitTable");
+  let thead = `<thead><tr><th style="text-align:left;padding-bottom:8px;color:#6B7280;font-weight:600;font-size:11px;min-width:100px;">Habit</th>`;
+  weekDays.forEach(d=>{
+    const dd = new Date(d+"T12:00:00");
+    const isToday = d===todayISO;
+    thead += `<th style="padding-bottom:8px;text-align:center;min-width:32px;">
+      <div style="color:${isToday?"#6366F1":"#9CA3AF"};font-weight:${isToday?800:500};font-size:10px;">${DAYS[dd.getDay()]}</div>
+      <div style="color:${isToday?"#6366F1":"#C4C9D4"};font-size:9px;">${dd.getDate()}</div></th>`;
+  });
+  thead += `<th style="padding-bottom:8px;padding-left:6px;color:#6B7280;font-weight:600;font-size:11px;">🔥</th><th></th></tr></thead>`;
+
+  let tbody = "<tbody>";
+  habits.forEach(h=>{
+    const streak = calcStreak(h.log);
+    tbody += `<tr><td style="padding:5px 8px 5px 0;font-size:12px;color:#111827;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(h.label)}</td>`;
+    weekDays.forEach(d=>{
+      const done = h.log.includes(d);
+      const isFuture = d > todayISO;
+      tbody += `<td style="text-align:center;padding:5px 3px;">
+        <button data-habit="${h.id}" data-day="${d}" ${isFuture?'disabled':''} style="width:24px;height:24px;border-radius:6px;border:${isFuture?"1.5px dashed #E5E7EB":"none"};cursor:${isFuture?"default":"pointer"};background:${done?"#6366F1":isFuture?"transparent":"#F3F4F6"};display:flex;align-items:center;justify-content:center;margin:0 auto;padding:0;">${done?'<span style="color:#fff;font-size:11px;">✓</span>':''}</button></td>`;
+    });
+    tbody += `<td style="text-align:center;padding-left:6px;font-weight:800;color:${streak>0?"#F59E0B":"#D1D5DB"};font-size:13px;">${streak||"—"}</td>
+      <td><button data-rm-habit="${h.id}" style="background:none;border:none;color:#D1D5DB;cursor:pointer;font-size:15px;">×</button></td></tr>`;
+  });
+  tbody += "</tbody>";
+  table.innerHTML = thead + tbody;
+
+  table.querySelectorAll("[data-habit]").forEach(b=>b.addEventListener("click",()=>{
+    const hid=b.dataset.habit, day=b.dataset.day;
+    habits = habits.map(h=>{
+      if (h.id!==hid) return h;
+      const log = h.log.includes(day) ? h.log.filter(d=>d!==day) : [...h.log, day];
+      return {...h, log};
+    });
+    setLs("prod_habits", habits);
+    renderHabits();
+  }));
+  table.querySelectorAll("[data-rm-habit]").forEach(b=>b.addEventListener("click",()=>{
+    habits = habits.filter(h=>h.id!==b.dataset.rmHabit); setLs("prod_habits",habits); renderHabits();
+  }));
+}
+document.getElementById("addHabitBtn").addEventListener("click", addHabit);
+document.getElementById("habitInput").addEventListener("keydown", e=>{ if(e.key==="Enter") addHabit(); });
+function addHabit() {
+  const input = document.getElementById("habitInput");
+  const val = input.value.trim();
+  if (!val) return;
+  habits.push({ id:"h"+Date.now(), label:val, log:[] });
+  setLs("prod_habits", habits);
+  input.value = "";
+  renderHabits();
+}
+document.getElementById("toggleHabitHeatmap").addEventListener("click", ()=>{
+  showHabitHeatmap = !showHabitHeatmap;
+  renderHabits();
+});
+
+// ═══════════════════ POMODORO ═══════════════════
+function renderPomoTaskSelect() {
+  const sel = document.getElementById("linkedTaskSelect");
+  const incomplete = tasks.filter(t=>!t.done);
+  const prevVal = linkedTaskId;
+  sel.innerHTML = `<option value="">— No task linked —</option>` + incomplete.map(t=>
+    `<option value="${t.id}">${t.priority==="high"?"🔴":t.priority==="medium"?"🟡":"🟢"} ${esc(t.text)}</option>`
+  ).join("");
+  if (incomplete.find(t=>t.id===prevVal)) sel.value = prevVal; else { linkedTaskId=""; sel.value=""; }
+  renderLinkedTaskBanner();
+}
+function renderLinkedTaskBanner() {
+  const banner = document.getElementById("linkedTaskBanner");
+  const task = tasks.find(t=>t.id===linkedTaskId);
+  if (task) {
+    banner.style.display = "flex";
+    document.getElementById("linkedTaskText").textContent = task.text;
+  } else banner.style.display = "none";
+}
+document.getElementById("linkedTaskSelect").addEventListener("change", e=>{
+  linkedTaskId = e.target.value; renderLinkedTaskBanner();
+});
+document.getElementById("clearLinkedTask").addEventListener("click", ()=>{
+  linkedTaskId = ""; document.getElementById("linkedTaskSelect").value=""; renderLinkedTaskBanner();
+});
+
+document.getElementById("pomoModes").querySelectorAll(".pill").forEach(p=>{
+  p.addEventListener("click", ()=>{
+    pomoMode = p.dataset.mode;
+    document.querySelectorAll("#pomoModes .pill").forEach(x=>{ x.classList.remove("active"); x.style.background="#F3F4F6"; x.style.color="#6B7280"; });
+    p.classList.add("active"); p.style.background = POMO_COLORS[pomoMode]; p.style.color = "#fff";
+    timeLeft = durations[pomoMode]*60;
+    running = false;
+    updateTimerDisplay();
+  });
+});
+
+function updateTimerDisplay() {
+  const mins = String(Math.floor(timeLeft/60)).padStart(2,"0");
+  const secs = String(timeLeft%60).padStart(2,"0");
+  document.getElementById("timerDisplay").textContent = `${mins}:${secs}`;
+  const mLabel = {work:"Focus",short:"Short Break",long:"Long Break"}[pomoMode];
+  document.getElementById("modeLabel").textContent = `${mLabel} · ${durations[pomoMode]}m`;
+  document.getElementById("modeLabel").style.color = POMO_COLORS[pomoMode];
+  const pct = 1 - timeLeft/(durations[pomoMode]*60);
+  const R = 70, circ = 2*Math.PI*R;
+  const circle = document.getElementById("progressCircle");
+  circle.setAttribute("stroke-dasharray", circ);
+  circle.setAttribute("stroke-dashoffset", circ*(1-pct));
+  circle.setAttribute("stroke", POMO_COLORS[pomoMode]);
+  const startBtn = document.getElementById("startBtn");
+  startBtn.textContent = running ? "Pause" : "Start";
+  startBtn.style.background = POMO_COLORS[pomoMode];
+  startBtn.style.boxShadow = `0 4px 14px ${POMO_COLORS[pomoMode]}55`;
+}
+
+document.getElementById("startBtn").addEventListener("click", ()=>{
+  running = !running;
+  if (running) {
+    timerInterval = setInterval(()=>{
+      timeLeft--;
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        running = false;
+        if (pomoMode === "work") {
+          const todayISO = todayStr();
+          const day = pomoStats[todayISO] || { sessions:0, focusMin:0 };
+          pomoStats[todayISO] = { sessions: day.sessions+1, focusMin: day.focusMin+durations.work };
+          setLs("prod_pomo_stats", pomoStats);
+          renderPomoStats();
+          if (linkedTaskId) {
+            tasks = tasks.map(t => {
+              if (t.id!==linkedTaskId) return t;
+              const log = t.trackedLog || {};
+              log[todayISO] = (log[todayISO]||0) + durations.work;
+              return {...t, trackedLog:log};
+            });
+            setLs("prod_tasks", tasks);
+            renderTasks();
+          }
+        }
+        timeLeft = 0;
+        try { document.title = "⏰ Time's up! — Focus"; setTimeout(()=>document.title="Focus — Productivity Dashboard", 4000); } catch {}
+        updateTimerDisplay();
+      } else updateTimerDisplay();
+    }, 1000);
+  } else clearInterval(timerInterval);
+  updateTimerDisplay();
+});
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  running = false; clearInterval(timerInterval); timeLeft = durations[pomoMode]*60; updateTimerDisplay();
+});
+
+document.getElementById("toggleSettings").addEventListener("click", ()=>{
+  const box = document.getElementById("settingsBox");
+  const show = box.style.display !== "block";
+  box.style.display = show ? "block" : "none";
+  if (show) { document.getElementById("durWork").value=durations.work; document.getElementById("durShort").value=durations.short; document.getElementById("durLong").value=durations.long; }
+});
+document.getElementById("cancelSettings").addEventListener("click", ()=>{ document.getElementById("settingsBox").style.display="none"; });
+document.getElementById("saveSettings").addEventListener("click", ()=>{
+  durations = {
+    work: Math.max(1,Math.min(120,Number(document.getElementById("durWork").value)||25)),
+    short: Math.max(1,Math.min(60,Number(document.getElementById("durShort").value)||5)),
+    long: Math.max(1,Math.min(60,Number(document.getElementById("durLong").value)||15)),
+  };
+  setLs("prod_pomo_durations", durations);
+  timeLeft = durations[pomoMode]*60;
+  running = false; clearInterval(timerInterval);
+  document.getElementById("settingsBox").style.display = "none";
+  updateTimerDisplay();
+});
+
+document.getElementById("clearStatsBtn").addEventListener("click", ()=>{
+  document.getElementById("clearStatsConfirm").style.display = "block";
+});
+document.getElementById("cancelClearStats").addEventListener("click", ()=>{
+  document.getElementById("clearStatsConfirm").style.display = "none";
+});
+document.getElementById("confirmClearStats").addEventListener("click", ()=>{
+  pomoStats = {};
+  setLs("prod_pomo_stats", pomoStats);
+  document.getElementById("clearStatsConfirm").style.display = "none";
+  renderPomoStats();
+  const heatBox = document.getElementById("pomoHeatmapBox");
+  if (heatBox.style.display === "block") {
+    document.getElementById("pomoHeatmap").innerHTML = buildHeatmapGrid(d => 0, 1, (d,c) => `${formatDate(d)}: 0m focus`);
+  }
+});
+
+function renderPomoStats() {
+  const todayISO = todayStr();
+  const todayData = pomoStats[todayISO] || { sessions:0, focusMin:0 };
+  document.getElementById("sessionsToday").textContent = todayData.sessions;
+  document.getElementById("focusToday").textContent = todayData.focusMin+"m";
+  renderStatsPeriodBox();
+}
+
+document.getElementById("statsPeriodTabs").querySelectorAll(".pill").forEach(p=>{
+  p.addEventListener("click", ()=>{
+    document.querySelectorAll("#statsPeriodTabs .pill").forEach(x=>x.classList.remove("active"));
+    p.classList.add("active");
+    statsPeriod = p.dataset.period;
+    renderStatsPeriodBox();
+  });
+});
+
+function renderStatsPeriodBox() {
+  const box = document.getElementById("statsBox");
+  const today = new Date();
+  const todayISO = todayStr();
+
+  if (statsPeriod === "week") {
+    const days = [];
+    for (let i=6;i>=0;i--) { const d=new Date(); d.setDate(d.getDate()-i); days.push(d.toISOString().split("T")[0]); }
+    const data = days.map(d=>({ label: DAYS[new Date(d+"T12:00:00").getDay()]+"\n"+new Date(d+"T12:00:00").getDate(), focusMin:(pomoStats[d]||{}).focusMin||0, isToday:d===todayISO }));
+    const totalSessions = days.reduce((s,d)=>s+((pomoStats[d]||{}).sessions||0),0);
+    const totalMin = days.reduce((s,d)=>s+((pomoStats[d]||{}).focusMin||0),0);
+    const maxMin = Math.max(...data.map(d=>d.focusMin),1);
+    box.innerHTML = statsHeader("Sessions this week", totalSessions, "Focus hours this week", `${Math.floor(totalMin/60)}h ${totalMin%60}m`) +
+      `<div style="display:flex;align-items:flex-end;gap:6px;height:70px;">` +
+      data.map(d=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;">
+        <div title="${d.label.replace("\n"," ")}: ${d.focusMin}m" style="width:100%;height:${Math.max(3,(d.focusMin/maxMin)*62)}px;border-radius:3px;background:${d.isToday?"#6366F1":d.focusMin>0?"#C7D2FE":"#F3F4F6"};transition:height 0.3s;"></div>
+        <div style="font-size:9px;color:${d.isToday?"#6366F1":"#C4C9D4"};font-weight:${d.isToday?800:400};white-space:pre;text-align:center;line-height:1.2;">${d.label}</div>
+      </div>`).join("") + `</div>`;
+  } else if (statsPeriod === "month") {
+    const year=today.getFullYear(), month=today.getMonth();
+    const daysInMonth = new Date(year,month+1,0).getDate();
+    const days = [];
+    for (let i=1;i<=daysInMonth;i++) { const ds = new Date(year,month,i).toISOString().split("T")[0]; if (ds<=todayISO) days.push(ds); }
+    const data = days.map(d=>({ label:String(new Date(d+"T12:00:00").getDate()), focusMin:(pomoStats[d]||{}).focusMin||0, isToday:d===todayISO }));
+    const totalSessions = days.reduce((s,d)=>s+((pomoStats[d]||{}).sessions||0),0);
+    const totalMin = days.reduce((s,d)=>s+((pomoStats[d]||{}).focusMin||0),0);
+    const maxMin = Math.max(...data.map(d=>d.focusMin),1);
+    box.innerHTML = statsHeader("Sessions this month", totalSessions, "Focus hours this month", `${Math.floor(totalMin/60)}h ${totalMin%60}m`) +
+      `<div style="display:flex;align-items:flex-end;gap:2px;height:70px;">` +
+      data.map(d=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;">
+        <div title="Day ${d.label}: ${d.focusMin}m" style="width:100%;height:${Math.max(3,(d.focusMin/maxMin)*62)}px;border-radius:3px;background:${d.isToday?"#6366F1":d.focusMin>0?"#C7D2FE":"#F3F4F6"};transition:height 0.3s;"></div>
+      </div>`).join("") + `</div>`;
+  } else {
+    const year = today.getFullYear();
+    const monthData = [];
+    for (let m=0;m<12;m++) {
+      const daysInMonth = new Date(year,m+1,0).getDate();
+      let sessions=0, focusMin=0;
+      for (let i=1;i<=daysInMonth;i++) {
+        const ds = new Date(year,m,i).toISOString().split("T")[0];
+        sessions += (pomoStats[ds]||{}).sessions||0;
+        focusMin += (pomoStats[ds]||{}).focusMin||0;
+      }
+      monthData.push({ label:MONTHS[m], sessions, focusMin, isPast: m<=today.getMonth() });
+    }
+    const maxMin = Math.max(...monthData.map(d=>d.focusMin),1);
+    const totalSessions = monthData.reduce((s,d)=>s+d.sessions,0);
+    const totalMin = monthData.reduce((s,d)=>s+d.focusMin,0);
+    box.innerHTML = `<div style="display:flex;align-items:flex-end;gap:4px;height:80px;margin-bottom:6px;">` +
+      monthData.map(d=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
+        <div title="${d.label}: ${d.focusMin}m / ${d.sessions} sessions" style="width:100%;height:${Math.max(3,(d.focusMin/maxMin)*72)}px;border-radius:4px;background:${d.isPast?"#6366F1":"#E5E7EB"};transition:height 0.3s;"></div>
+        <div style="font-size:8px;color:${d.isPast?"#6366F1":"#C4C9D4"};font-weight:600;">${d.label}</div>
+      </div>`).join("") + `</div>` +
+      statsHeader("Sessions this year", totalSessions, "Focus hours this year", `${Math.floor(totalMin/60)}h`, true);
+  }
+}
+function statsHeader(l1,v1,l2,v2,after) {
+  const html = `<div style="display:flex;gap:8px;${after?"margin-top:12px;":"margin-bottom:14px;"}">
+    <div style="flex:1;background:#F8F7FF;border-radius:10px;padding:10px 8px;text-align:center;">
+      <div style="font-size:${after?22:20}px;font-weight:800;color:#1E1B4B;">${v1}</div>
+      <div style="font-size:10px;color:#9CA3AF;margin-top:2px;line-height:1.3;">${l1}</div>
+    </div>
+    <div style="flex:1;background:#F8F7FF;border-radius:10px;padding:10px 8px;text-align:center;">
+      <div style="font-size:${after?22:20}px;font-weight:800;color:#1E1B4B;">${v2}</div>
+      <div style="font-size:10px;color:#9CA3AF;margin-top:2px;line-height:1.3;">${l2}</div>
+    </div>
+  </div>`;
+  return html;
+}
+
+document.getElementById("togglePomoHeatmap").addEventListener("click", function(){
+  const box = document.getElementById("pomoHeatmapBox");
+  const show = box.style.display !== "block";
+  box.style.display = show ? "block" : "none";
+  this.textContent = show ? "Hide" : "Show";
+  this.style.background = show ? "#6366F1" : "#fff";
+  this.style.color = show ? "#fff" : "#6B7280";
+  if (show) {
+    const maxMin = Math.max(...Object.values(pomoStats).map(s=>s.focusMin||0), 1);
+    document.getElementById("pomoHeatmap").innerHTML = buildHeatmapGrid(
+      d => (pomoStats[d]||{}).focusMin || 0,
+      maxMin,
+      (d,c) => `${formatDate(d)}: ${c}m focus`
+    );
+  }
+});
+
+// ═══════════════════ INIT ═══════════════════
+function init() {
+  renderHeader();
+  renderTasks();
+  renderRoutine();
+  renderHabits();
+  renderPomoTaskSelect();
+  updateTimerDisplay();
+  renderPomoStats();
+  setInterval(renderHeader, 60000);
+}
+init();
+
+// ═══════════════════ PWA: SERVICE WORKER (for true offline use) ═══════════════════
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+}
+
+// ═══════════════════ PWA: INSTALL PROMPT ═══════════════════
+let deferredPrompt;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById("installBanner").classList.add("show");
+});
+document.getElementById("installBtn").addEventListener("click", async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById("installBanner").classList.remove("show");
+});
+window.addEventListener("appinstalled", () => {
+  document.getElementById("installBanner").classList.remove("show");
+});
+</script>
+</body>
+</html>
